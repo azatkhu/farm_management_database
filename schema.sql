@@ -66,7 +66,7 @@ CREATE TABLE warehouses (
 CREATE TABLE employees (
     employee_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     full_name   VARCHAR(100) 					 	 NOT NULL,
-    phone       VARCHAR(20)  					 	 NOT NULL CHECK (LENGTH(phone) >= 11),
+    phone       VARCHAR(20)  					 	 NOT NULL UNIQUE CHECK (LENGTH(phone) >= 11),
     email       VARCHAR(100) 					 	 NOT NULL UNIQUE CHECK (email LIKE '%@%'),
     hire_date   DATE         					 	 NOT NULL,
     position_id INTEGER     				 	 	 NOT NULL

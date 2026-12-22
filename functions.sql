@@ -61,8 +61,6 @@ AS $$
 DECLARE
     v_order_id INTEGER;
     v_price NUMERIC(12,2);
-    v_stock NUMERIC(12,3);
-    v_wh_id INTEGER;
 BEGIN
     IF p_quantity IS NULL OR p_quantity <= 0 THEN
         RAISE EXCEPTION 'Количество должно быть больше 0';
@@ -73,12 +71,8 @@ BEGIN
         RAISE EXCEPTION 'Продукция % не найдена', p_product_id;
     END IF;
 
-    SELECT warehouse_id, quantity INTO v_wh_id, v_stock
-    FROM stock
-    WHERE product_id = p_product_id AND quantity >= p_quantity
-    ORDER BY quantity DESC
-    LIMIT 1;
-    IF NOT FOUND THEN
+    IF NOT EXISTS (SELECT 1 FROM stock
+                   WHERE product_id = p_product_id AND quantity >= p_quantity) THEN
         RAISE EXCEPTION 'Недостаточно остатка продукции % на одном складе', p_product_id;
     END IF;
 
@@ -88,10 +82,6 @@ BEGIN
 
     INSERT INTO order_items (order_id, product_id, quantity, unit_price)
     VALUES (v_order_id, p_product_id, p_quantity, v_price);
-
-    UPDATE stock
-    SET quantity = quantity - p_quantity
-    WHERE warehouse_id = v_wh_id AND product_id = p_product_id;
 
     RETURN v_order_id;
 END;
